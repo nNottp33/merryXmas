@@ -38,7 +38,10 @@ CODE = [
     ("", ""),
     ('print(love_letter(to="ที่รัก"))', ""),
 ]
-# ไฟล์เพลง: วางไว้ข้างๆ index.html ถ้าไม่มีไฟล์นี้ การ์ดจะเล่นกล่องดนตรี Silent Night แทน
+# คลิปเพลงใต้จดหมาย: รหัสท้ายลิงก์ YouTube และวินาทีที่เริ่ม (ถ้าเครื่องไม่ยอมให้คลิปเล่นเอง จะใช้กล่องดนตรีแทนจนกว่าจะแตะที่คลิป)
+YOUTUBE_ID = "hbBCFdCtXME"
+YOUTUBE_START = 0
+# หรือใส่ YOUTUBE_ID = "" แล้ววางไฟล์เพลงไว้ข้างๆ index.html แทน
 SONG_FILE = "song.mp3"
 SONG_START = 18          # เริ่มเล่นที่วินาทีที่เท่าไร (ท่อนฮุค) ถ้าตัดไฟล์มาแล้วให้ใส่ 0
 
@@ -277,7 +280,7 @@ def build():
         "fireworks": FIREWORKS,
         "message": MESSAGE,
         "code": [{"parts": highlight(line), "action": action} for line, action in CODE],
-        "songFile": SONG_FILE, "songStart": SONG_START, "song": silent_night(),
+        "youtube": YOUTUBE_ID, "youtubeStart": YOUTUBE_START, "songFile": SONG_FILE, "songStart": SONG_START, "song": silent_night(),
         "glyphs": GLYPHS, "fields": FIELDS, "scale": SCALE,
         "points": pack(), "halos": sum(p[9] == HALO for p in points),
     }
