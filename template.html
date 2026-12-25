@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070913">
+<title>Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Playpen+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root {
+  color-scheme: dark; --hand: "Playpen Sans Thai", "Noto Sans Thai", cursive;
+  --mono: "JetBrains Mono", "Playpen Sans Thai", ui-monospace, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh; background: #070913; color: #e8edf2;
+  font: 16px/1.7 var(--hand); overflow-x: clip; display: grid; align-content: start;
+}
+#tree { position: relative; height: 64vh; height: 64svh; min-height: 400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#tree canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#side { width: 100%; max-width: 540px; margin: 0 auto; padding: 0 16px 28px; }
+#card { display: grid; }
+#card > * { grid-area: 1 / 1; }
+
+/* หน้าต่างโค้ด */
+#win { border: 1px solid #272d3d; border-radius: 14px; background: #0c0f1b; overflow: hidden; transition: opacity .7s, transform .7s; }
+#bar { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 16px; border-bottom: 1px solid #1d2232; font: 400 13px var(--mono); color: #a7b0c4; }
+#bar b { font-weight: 400; color: #ffb75c; }
+#body { display: grid; min-height: 270px; }
+#body > * { grid-area: 1 / 1; }
+#code { padding: 12px 16px; font: 400 14px/27px var(--mono); }
+#code div { display: grid; grid-template-columns: 2em 1fr; min-height: 27px; margin: 0 -16px; padding: 0 16px; }
+#code div:last-child { background: #ffb75c14; }
+#code div::before { content: attr(data-n); color: #59637a; }
+.kw { color: #d39bff; } .str { color: #9be8a4; } .num { color: #ffb066; } .fn { color: #86b4ff; }
+#caret { display: inline-block; width: 2px; height: 1.15em; background: #ffcf66; vertical-align: -.2em; }
+#run {
+  place-self: center; min-height: 56px; padding: 0 30px; border: 0; border-radius: 99px; cursor: pointer;
+  background: #d42a3c; color: #fff6e8; font: 600 18px/1.3 var(--hand);
+}
+#run:hover { background: #ea4356; } #run:focus-visible { outline: 3px solid #ffd866; outline-offset: 3px; }
+
+/* จดหมาย */
+#letter {
+  position: relative; margin-top: 20px; padding: 44px 22px 26px; align-self: start; border-radius: 6px; text-align: center;
+  background: #fff5e4; color: #54202a; visibility: hidden; opacity: 0; transform: translateY(26px) rotate(-1.2deg);
+  transition: opacity .8s .2s, transform .9s .2s cubic-bezier(.2, 1.3, .4, 1);
+}
+#letter::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid #d42a3c; border-radius: 3px; opacity: .45; pointer-events: none; }
+#letter svg { position: absolute; top: -26px; left: 50%; width: 92px; margin-left: -46px; }
+#letter p { margin: 0 0 12px; font-size: clamp(16px, 4.5vw, 19px); line-height: 1.75; opacity: 0; transform: translateY(8px); transition: opacity .9s, transform .9s; }
+#letter p:last-child { margin: 18px 0 0; font-weight: 600; color: #c4202f; }
+#letter p.on { opacity: 1; transform: none; }
+#letter span { display: inline-block; }
+.done #win { opacity: 0; transform: scale(.96); visibility: hidden; transition: opacity .7s, transform .7s, visibility 0s .7s; }
+.done #letter { visibility: visible; opacity: 1; transform: none; }
+
+#music { margin-top: 16px; text-align: center; font-size: 14px; }
+#music iframe { display: block; width: 100%; max-width: 356px; aspect-ratio: 16 / 9; margin: 0 auto 6px; border: 0; border-radius: 12px; }
+#music a { color: #ffd98a; }
+@media (min-width: 900px) {
+  body { grid-template-columns: 1.2fr 1fr; align-items: center; align-content: center; }
+  #tree { height: 100vh; height: 100svh; }
+  #side { padding: 24px 48px 24px 0; margin: 0; max-width: 580px; }
+  #letter { padding: 52px 34px 32px; }
+}
+</style>
+</head>
+<body>
+<div id="tree" role="img" aria-label="ต้นคริสต์มาสสามมิติจากตัวอักษร หมุนช้าๆ ใต้หิมะตก ลากเพื่อหมุนได้">
+  <canvas id="back"></canvas><canvas id="gl"></canvas><canvas id="front"></canvas>
+</div>
+<div id="side">
+  <div id="card">
+    <div id="win">
+      <div id="bar"><span>christmas.py</span><b id="state">ready</b></div>
+      <div id="body">
+        <div id="code"></div>
+        <button id="run" type="button">กดเพื่อเปิดการ์ด</button>
+      </div>
+    </div>
+    <div id="letter">
+      <svg viewBox="0 0 92 62" aria-hidden="true">
+        <path d="M42 28 27 60l9-4 5 6 8-32zM50 28l15 32-9-4-5 6-8-32z" fill="#a81a2b"/>
+        <path d="M46 25C32 3 8-1 5 11c-4 14 4 30 14 29 11-1 20-9 27-15z" fill="#d42a3c"/>
+        <path d="M46 25C60 3 84-1 87 11c4 14-4 30-14 29-11-1-20-9-27-15z" fill="#d42a3c"/>
+        <path d="M44 25C32 14 18 10 13 16c-3 6 0 15 6 16 9 0 18-4 25-7zM48 25c12-11 26-15 31-9 3 6 0 15-6 16-9 0-18-4-25-7z" fill="#8f1423"/>
+        <rect x="37" y="15" width="18" height="20" rx="7" fill="#ee4b5c"/>
+      </svg>
+    </div>
+  </div>
+  <div id="music" hidden></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script id="vs" type="x-shader/x-vertex">
+precision highp float;
+attribute vec3 p, n, col; attribute vec4 m; attribute vec3 o;
+uniform vec2 res, mid; uniform float S, dpr, spin, time; uniform mediump float halo;
+uniform float grow, garland, balls, bow, gifts;
+varying vec4 tint; varying float glyph;
+const float FOOT = .1;
+float pop(float t) { t = clamp(t, 0., 1.); return 1. + 2.7 * pow(t - 1., 3.) + 1.7 * pow(t - 1., 2.); }
+void main() {
+  float kind = m.x, birth = m.y, size = m.w, seed = o.z, show = 1., a = 1.;
+  vec3 q = p, N = n, c = col; vec2 off = vec2(0.);
+  float k = clamp((grow - .55) / 2.9, 0., 1.), g = 1. - pow(1. - k, 2.4);
+  float rise = .03 + .97 * g;
+  bool turns = kind != 3. && kind != 7.;
+
+  if (kind == 0.) {                       // ใบสน: ผุดเป็นวงแบน พองเป็นโดม แล้วยืดเป็นกรวย
+    vec2 dir = normalize(p.xz + 1e-5);
+    float dome = sqrt(max(0., 1. - birth * birth)) * .4 * (.72 + .28 * seed);
+    float r = mix(dome * (.42 + .58 * smoothstep(0., .4, g)), length(p.xz), smoothstep(.25, .95, g));
+    float spring = 1. + .035 * sin((grow - 3.2) * 9.) * exp(-max(0., grow - 3.2) * 2.4) * step(3.2, grow);
+    q = vec3(dir.x * r * spring, FOOT + (p.y - FOOT) * rise / spring, dir.y * r * spring);
+    show = step(.001, k);
+  }
+  if (kind == 8.) {                       // ประกาย
+    if (birth < .25) {
+      float t = grow * 1.1 - birth * .5;
+      show = step(0., t) * step(t, 1.); a = 1. - t * t;
+      q = vec3(0., .24, 0.) + p * .19 * (1. - pow(1. - clamp(t, 0., 1.), 3.)) * (.5 + .5 * seed);
+    } else {
+      float t = (grow - .7 - (birth - .25) * 3.6) / 1.5, u = seed * g;
+      show = step(0., t) * step(t, 1.) * step(.001, grow); a = 1. - t;
+      float r = .44 * pow(1. - seed, .9) * (.6 + .4 * g) + .05 + t * .16;
+      vec2 dir = normalize(p.xz + 1e-5);
+      q = vec3(dir.x * r, FOOT + u * .9 + t * (.08 - .2 * t), dir.y * r);
+    }
+  }
+  if (kind == 3.) { vec3 C = vec3(0., 1.045, .05); q = C + (p - C) * pop(bow / .7); show = step(.001, bow); }
+  if (kind == 4.) { float t = gifts * 1.7 - birth; show = step(0., t) * step(.001, gifts); q.y += .06 * (1. - pop(t * 1.6)); }
+  if (kind == 5.) { float t = gifts - .5 - birth * .8; show = step(0., t); q.y += .42 * pow(1. - clamp(t / .45, 0., 1.), 2.) + .035 * abs(sin(clamp((t - .45) / .3, 0., 1.) * 3.1416)); }
+
+  float cs = cos(spin), sn = sin(spin);
+  if (turns) { q.xz = vec2(q.x * cs + q.z * sn, q.z * cs - q.x * sn); N.xz = vec2(N.x * cs + N.z * sn, N.z * cs - N.x * sn); }
+  float diff = max(0., dot(N, normalize(vec3(-.55, .5, .72))));
+
+  if (kind == 0.) {
+    c *= (.2 + 1.05 * diff) * (.75 + .5 * seed);
+    // หิมะบนยอด ไล่ถอยขึ้นตอนต้นไม้ยืด แล้วละลายหมดเมื่อโตเต็มที่
+    float line = mix(-.3, .72, g), snow = smoothstep(line, line + .26, birth + (seed - .5) * .3);
+    snow *= 1. - smoothstep(3.3, 4.8, grow + (1. - birth) * .8);
+    c = mix(c, vec3(.9, .94, 1.) * (.55 + .5 * diff), snow);
+  } else if (kind == 1.) {                // สายทองวาดตัวเองจากโคนขึ้นยอด
+    float done = garland / 1.9, near = smoothstep(-.25, .15, N.z);
+    show = step(birth, done) * step(.001, garland) * step(-.25, N.z);
+    float head = exp(-max(0., done - birth) * 26.);
+    c = c * (.3 + .95 * diff) * near + vec3(1., .95, .75) * (head + .35 * pow(diff, 6.));
+    size *= 1. + head * 1.3;
+  } else if (kind == 2. || kind == 9.) {  // ไฟ
+    float t = balls / 1.7 - birth, tw = .72 + .28 * sin(time * 2.4 + seed * 40.), near = smoothstep(-.1, .5, N.z);
+    show = step(0., t) * step(.001, balls) * step(-.1, N.z);
+    float s = pop(t * 3.); size *= s; off = o.xy * vec2(.0105, .0165) * s;
+    float flash = exp(-max(0., t) * 7.);
+    c = c * (.35 + .75 * near) * tw + flash * .5;
+    a = kind == 9. ? near * (tw * .34 + flash * .6) : 1.;
+    q += N * .012;
+  } else if (kind == 7.) {                // วงแหวนบนพื้น มีคลื่นวิ่งออก
+    float d = length(p.xz), ring = exp(-pow((d - fract(time * .22) * 1.4) * 13., 2.));
+    c *= (.2 + .75 * ring) * smoothstep(1.35, .5, d);
+  } else if (kind == 5. || kind == 4.) c *= .32 + .8 * diff;
+  else if (kind == 6.) c *= (.3 + .7 * diff) * mix(1., .12, smoothstep(.1, .5, g));
+  else if (kind == 3.) c *= .8 + .25 * sin(time * 1.6 + p.x * 40.) * .3 + exp(-bow * 3.) * .8;
+
+  const float cp = .9872, sp = .1593;     // กล้องก้มลงเล็กน้อย
+  float y = (q.y - .5) * cp - q.z * sp, z = q.z * cp + (q.y - .5) * sp, w = 1. / (1. - .2 * z);
+  vec2 px = mid + vec2(q.x, -y) * w * S + off * S;
+  gl_Position = vec4(px.x / res.x * 2. - 1., 1. - px.y / res.y * 2., -z * .4, 1.);
+  if (show < .5 || (kind == 9.) != (halo > .5)) gl_Position = vec4(9., 9., 9., 1.);
+  gl_PointSize = max(1.5, size * S * w * dpr);
+  tint = vec4(c, a); glyph = m.z;
+}
+</script>
+<script id="fs" type="x-shader/x-fragment">
+precision mediump float;
+uniform sampler2D atlas; uniform mediump float halo; varying vec4 tint; varying float glyph;
+void main() {
+  if (halo > .5) {
+    float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d);
+    gl_FragColor = vec4(tint.rgb * f * f * tint.a, 0.); return;
+  }
+  float col = mod(floor(glyph + .5), 8.), row = floor((glyph + .5) / 8.);
+  float ink = texture2D(atlas, (vec2(col, row) + gl_PointCoord) / vec2(8., 2.)).a;
+  if (ink < .3) discard;
+  gl_FragColor = vec4(tint.rgb * tint.a, tint.a);
+}
+</script>
+<script>
+{
+  // Python (christmas.py) คำนวณตำแหน่งและสีของทุกตัวอักษรไว้แล้ว ส่วนนี้ทำให้ขยับ
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const stage = $('tree'), WEIGHT = 600, FACE = '"Playpen Sans Thai", "Noto Sans Thai", cursive';
+  const back = $('back').getContext('2d'), front = $('front').getContext('2d');
+  let c = back;                                      // canvas ที่กำลังวาด: หลังต้นไม้หรือหน้าต้นไม้
+  let W, H, head, S, midY, dpr;
+  let clock = 0, last = 0, spin = 0, speed = 1, drag = null, sky = [], snow = [], hearts = [];
+  const born = { grow: null, garland: null, balls: null, bow: null, gifts: null };   // เวลาที่แต่ละส่วนเริ่มโผล่
+  const age = k => born[k] === null ? 0 : clock - born[k];
+
+  // ── ต้นไม้บนการ์ดจอ ──
+  const gl = $('gl').getContext('webgl', { alpha: true, antialias: false });
+  const U = {}, F = D.fields; let total = 0;
+  if (gl) {
+    const prog = gl.createProgram();
+    for (const [id, type] of [['vs', gl.VERTEX_SHADER], ['fs', gl.FRAGMENT_SHADER]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, $(id).textContent.trim()); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+    const raw = Uint8Array.from(atob(D.points), ch => ch.charCodeAt(0));
+    const view = new DataView(raw.buffer); total = raw.length / 2 / F;
+    const data = new Float32Array(total * 16), k = 1 / D.scale;
+    // x y z nx ny nz | r g b | kind birth glyph size | ox oy seed
+    const scale = [k, k, k, k, k, k, 1 / 255, 1 / 255, 1 / 255, 1, k, 1, k, .5, .5, k];
+    for (let i = 0; i < total; i++) for (let j = 0; j < 16; j++) data[i * 16 + j] = view.getInt16((i * F + j) * 2, true) * scale[j];
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    let at = 0;
+    for (const [name, size] of [['p', 3], ['n', 3], ['col', 3], ['m', 4], ['o', 3]]) {
+      const loc = gl.getAttribLocation(prog, name);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 64, at * 4); at += size;
+    }
+    for (const u of ['res', 'mid', 'S', 'dpr', 'spin', 'time', 'halo', 'grow', 'garland', 'balls', 'bow', 'gifts']) U[u] = gl.getUniformLocation(prog, u);
+  }
+  function makeAtlas() {                             // แผ่นตัวอักษร 8 × 2 ช่อง
+    if (!gl) return;
+    const a = document.createElement('canvas'); a.width = 512; a.height = 128;
+    const g = a.getContext('2d'); g.font = '600 74px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    [...D.glyphs].forEach((ch, i) => {
+      const x = i % 8 * 64 + 32, y = (i / 8 | 0) * 64 + 32, m = g.measureText(ch);
+      g.save(); g.beginPath(); g.rect(x - 32, y - 32, 64, 64); g.clip();
+      g.fillText(ch, x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); g.restore();
+    });
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
+  function drawTree() {
+    if (!gl) return;
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(U.res, W, H); gl.uniform2f(U.mid, W / 2, midY);
+    gl.uniform1f(U.S, S); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.spin, spin); gl.uniform1f(U.time, clock % 1000);
+    for (const k in born) gl.uniform1f(U[k], age(k));
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(U.halo, 0); gl.drawArrays(gl.POINTS, 0, total - D.halos);
+    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform1f(U.halo, 1); gl.drawArrays(gl.POINTS, total - D.halos, D.halos);
+  }
+
+  // ── ภาพ 2 มิติ: ดาว พลุ หิมะ หัวใจ ──
+  const glows = {};
+  const glow = (rgb, x, y, r, a) => {
+    if (!glows[rgb]) {
+      const s = glows[rgb] = document.createElement('canvas'); s.width = s.height = 64;
+      const g = s.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      d.addColorStop(0, `rgba(${rgb},.75)`); d.addColorStop(.35, `rgba(${rgb},.26)`); d.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    }
+    c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(glows[rgb], x - r, y - r, r * 2, r * 2); c.globalAlpha = 1;
+  };
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight;
+    for (const id of ['back', 'gl', 'front']) { $(id).width = W * dpr; $(id).height = H * dpr; }
+    back.setTransform(dpr, 0, 0, dpr, 0, 0); front.setTransform(dpr, 0, 0, dpr, 0, 0);
+    head = Math.min(H * .25, W * .3, 190);           // พื้นที่ด้านบนสำหรับตัวหนังสือพลุ
+    S = Math.min((H - head * .92) / 1.3, W / 1.2);
+    midY = H - S * .69;
+    const some = (n, f) => Array.from({ length: n }, f), area = W * H;
+    sky = some(Math.min(220, area / 1700), () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() < .2 ? 1.8 : 1, p: Math.random() * TAU }));
+    snow = some(Math.min(110, area / 3200), () => ({ x: Math.random(), y: Math.random(), s: .7 + Math.random() * 1.3, v: .03 + Math.random() * .05, p: Math.random() * TAU }));
+    aim(); draw();
+  }
+
+  // ตัดเป็นตัวอักษรที่มองเห็น สระและวรรณยุกต์ไทยจะได้ไม่หลุดจากพยัญชนะตอนพิมพ์
+  const chars = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('th').segment(s)].map(x => x.segment) : [...s];
+
+
+  // ── ตัวหนังสือพลุ: พลุพุ่งขึ้นไปแตก แล้วประกายไฟรวมตัวเป็นตัวอักษร ──
+  const HUES = ['255,216,102', '255,133,146', '255,243,207'];
+  const HOLD = 11, FADE = 1.6, CYCLE = HOLD + FADE + .8;
+  let shells = [], extras = [], nextExtra = 0;
+  function aim() {
+    const k = 4, s = document.createElement('canvas'), g = s.getContext('2d', { willReadFrequently: true });
+    s.width = W * k; s.height = head * 1.7 * k; shells = [];
+    // วางตัวอักษรทีละตัวบนเส้นโค้งวงกลมเดียว ต่อกันทุกส่วนของข้อความ
+    const wide = Math.min(W * .9, 640), rise = head * .62, R = (wide * wide / 4 + rise * rise) / (2 * rise);
+    const sweep = 2 * Math.asin(wide / 2 / R);
+    const letters = D.fireworks.flatMap((part, n) => chars((n ? ' ' : '') + part).map(ch => ({ ch, n })));
+    const face = px => `${WEIGHT} ${px}px ${FACE}`;
+    g.font = face(100);
+    for (const l of letters) l.w = g.measureText(l.ch).width / 100;
+    const total = letters.reduce((sum, l) => sum + l.w, 0), px = R * sweep / total;
+    const step = Math.max(5, Math.round(px * k / 24));
+    const top = px * 1.25 + 4, mid = [W / 2, top + R];
+    g.font = face(px * k); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    // พลุหนึ่งลูกต่อ 4 ตัวอักษร สีเดียวกันทั้งส่วน
+    const groups = []; let run = 0, prev = null;
+    for (const l of letters) {
+      const a = (run + l.w / 2) / total * sweep - sweep / 2; run += l.w;
+      let group = groups[groups.length - 1];
+      if (!group || prev !== l.n || group.list.length >= 4) groups.push(group = { n: l.n, list: [] });
+      group.list.push({ ch: l.ch, a }); prev = l.n;
+    }
+    groups.forEach(({ n, list }, i) => {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s.width, s.height);
+      for (const { ch, a } of list) {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.translate((mid[0] + Math.sin(a) * R) * k, (mid[1] - Math.cos(a) * R) * k); g.rotate(a); g.fillText(ch, 0, 0);
+      }
+      const data = g.getImageData(0, 0, s.width, s.height).data, dots = [];
+      for (let y = 0; y < s.height; y += step) for (let x = 0; x < s.width; x += step)
+        if (data[(y * s.width + x) * 4 + 3] > 110) dots.push({ x: x / k, y: y / k, a: Math.random() * TAU, r: head * (.15 + Math.random() * .5), p: Math.random() * TAU, v: .4 + Math.random() });
+      if (!dots.length) return;
+      const mean = f => dots.reduce((sum, d) => sum + d[f], 0) / dots.length;
+      shells.push({ x: mean('x'), y: mean('y'), rgb: HUES[n % HUES.length], delay: i * .3, size: step / k * 1.08, dots });
+    });
+  }
+  const ease = t => { t = Math.max(0, Math.min(1, t)); return 1 - (1 - t) ** 3; };
+  const blend = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const rocket = (x, y, t, rgb) => {              // t: 0 ถึง 1 จากพื้นถึงจุดแตก
+    const at = y + (H * .75 - y) * (1 - ease(t));
+    c.strokeStyle = `rgba(${rgb},.8)`; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(x, at); c.lineTo(x, at + 34 * (1 - t) + 6); c.stroke(); glow(rgb, x, at, 9, 1);
+  };
+  function fireworks() {
+    if (born.gifts === null) return;
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    const t0 = age('gifts') - 1.6, RISE = .8;
+    if (t0 > 0) for (const s of shells) {
+      const t = t0 % CYCLE - s.delay - RISE;
+      if (t < -RISE) continue;
+      if (t < 0) { rocket(s.x, s.y, 1 + t / RISE, s.rgb); continue; }
+      if (t < .7) glow(s.rgb, s.x, s.y, head * (.5 + t), 1 - t / .7);
+      const end = t - (HOLD - s.delay), out = Math.max(0, end), gather = blend((t - .55) / .9);
+      if (end > FADE) continue;
+      const where = (d, q) => {
+        const e = ease(q / .8) * d.r, g = blend((q - .55) / .9);
+        const x = s.x + Math.cos(d.a) * e, y = s.y + Math.sin(d.a) * e + q * q * 8;
+        return [x + (d.x - x) * g, y + (d.y - y) * g];
+      };
+      c.lineWidth = s.size;
+      // รวมเส้นเป็นสองชุด (สีพลุ, สีขาววาบ) วาดทีเดียว มือถือจะได้ลื่น
+      const plain = new Path2D(), hot = new Path2D();
+      for (const d of s.dots) {
+        let [x, y] = where(d, t);
+        x += Math.cos(d.a) * out * 14; y += out * out * 34 * d.v;
+        const [bx, by] = gather < 1 ? where(d, Math.max(0, t - .07)) : [x, y - out * 5];
+        const path = t < .25 || Math.sin(clock * 3 + d.p) > .8 ? hot : plain;
+        path.moveTo(bx, by); path.lineTo(x, y + .01);
+      }
+      c.globalAlpha = Math.max(0, 1 - out / FADE);
+      c.strokeStyle = `rgb(${s.rgb})`; c.stroke(plain);
+      c.strokeStyle = '#ffffff'; c.stroke(hot);
+      c.globalAlpha = 1;
+      if (gather > .5 && !out) glow(s.rgb, s.x, s.y, head * .55, .22);
+    }
+    // พลุลูกเล็กรอบๆ ต้นไม้
+    if (clock > nextExtra) {
+      nextExtra = clock + .9 + Math.random() * 1.3;
+      const side = Math.random() < .5 ? .04 + Math.random() * .2 : .76 + Math.random() * .2;
+      extras.push({ x: side * W, y: head + Math.random() * H * .25, t: clock, r: head * (.3 + Math.random() * .3), rgb: HUES[Math.random() * HUES.length | 0] });
+    }
+    extras = extras.filter(e => clock - e.t < 2.6);
+    for (const e of extras) {
+      const t = clock - e.t - .8;
+      if (t < 0) { rocket(e.x, e.y, 1 + t / .8, e.rgb); continue; }
+      c.strokeStyle = `rgb(${e.rgb})`; c.lineWidth = 1.5; c.globalAlpha = Math.max(0, 1 - t / 1.8);
+      c.beginPath();
+      for (let i = 0; i < 36; i++) {
+        const a = i / 36 * TAU, R = e.r * (i % 2 ? 1 : .6), p = ease(t / 1.1) * R, q = ease((t - .16) / 1.1) * R;
+        c.moveTo(e.x + Math.cos(a) * q, e.y + Math.sin(a) * q + t * t * 9); c.lineTo(e.x + Math.cos(a) * p, e.y + Math.sin(a) * p + t * t * 9);
+      }
+      c.stroke(); c.globalAlpha = 1;
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+
+
+  function draw() {
+    c = back; c.clearRect(0, 0, W, H);
+    c.fillStyle = '#dfe9f5';
+    for (const s of sky) { c.globalAlpha = .4 + .35 * Math.sin(clock * 1.6 + s.p); c.fillRect(s.x, s.y, s.s, s.s); }
+    c.globalAlpha = 1;
+    if (born.bow !== null) glow('255,110,110', W / 2, midY - S * .56, S * (.17 + Math.exp(-age('bow') * 2) * .4), .5);
+    fireworks();
+    drawTree();
+
+    c = front; c.clearRect(0, 0, W, H);
+    // ดวงไฟวิเศษที่ต้นไม้งอกออกมา
+    const orb = born.grow === null ? 1 : Math.max(0, 1 - age('grow') / 3);
+    if (orb) {
+      c.globalCompositeOperation = 'lighter';
+      const y = midY + S * .26 + Math.sin(clock * 2) * 3;
+      glow('255,205,110', W / 2, y, S * (.15 + .02 * Math.sin(clock * 3)), orb); glow('255,250,225', W / 2, y, S * .035, orb);
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.fillStyle = '#fff';
+    for (const s of snow) { c.globalAlpha = .55; c.beginPath(); c.arc((s.x + Math.sin(clock * .7 + s.p) * .012) * W, s.y * H, s.s, 0, TAU); c.fill(); }
+    c.font = '18px sans-serif'; c.textAlign = 'center';
+    for (const h of hearts) { c.globalAlpha = Math.max(0, 1 - h.t / 2); c.fillStyle = h.color; c.fillText('♥\uFE0E', h.x, h.y); }
+    c.globalAlpha = 1;
+  }
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    if (!drag) { speed += (1 - speed) * Math.min(1, dt * 1.2); spin += speed * dt * .5; }
+    for (const s of snow) { s.y += s.v * dt * 1.5; if (s.y > 1.02) { s.y = -.02; s.x = Math.random(); } }
+    for (const h of hearts) { h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt; }
+    hearts = hearts.filter(h => h.t < 2);
+    draw(); requestAnimationFrame(tick);
+  }
+
+  const burst = (x, y, n) => {
+    for (let i = 0; i < n && hearts.length < 90; i++) hearts.push({
+      x, y, t: 0, vx: (Math.random() - .5) * 150, vy: -40 - Math.random() * 110, color: ['#ff5c74', '#ffb3c0', '#ffd866'][i % 3],
+    });
+  };
+  // ลากเพื่อหมุน แตะเพื่อให้หัวใจลอย
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, t: e.timeStamp, moved: 0 }; speed = 0; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, turn = dx / (S * .44), dt = Math.max(.008, (e.timeStamp - drag.t) / 1000);
+    spin += turn; speed = Math.max(-18, Math.min(18, turn / dt / .5));
+    drag.moved += Math.abs(dx); drag.x = e.clientX; drag.t = e.timeStamp;
+  });
+  stage.addEventListener('pointerup', e => {
+    if (!drag) return;
+    if (e.timeStamp - drag.t > 120) speed = 0;
+    const b = stage.getBoundingClientRect();
+    if (drag.moved < 8) burst(e.clientX - b.left, e.clientY - b.top, 9);
+    drag = null;
+  });
+  stage.addEventListener('pointercancel', () => { drag = null; });
+
+  // บางเครื่องไม่ยอมให้ YouTube เล่นเอง ต้องกดเล่นที่ตัววิดีโอ
+  function music() {
+    if (!D.youtube) return;
+    const f = document.createElement('iframe'), a = document.createElement('a');
+    f.title = 'เพลงประกอบการ์ด'; f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = `https://www.youtube-nocookie.com/embed/${D.youtube}?autoplay=1&playsinline=1&rel=0`;
+    a.href = `https://www.youtube.com/watch?v=${D.youtube}`; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'เปิดเพลงใน YouTube';
+    $('music').append(f, a); $('music').hidden = false;
+  }
+
+
+  for (const text of D.message) {
+    const p = document.createElement('p');
+    // ขึ้นบรรทัดใหม่เฉพาะตรงเว้นวรรค ไม่ตัดกลางวลี
+    text.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.textContent = w; p.append(i ? ' ' : '', s); });
+    $('letter').append(p);
+  }
+
+  $('run').addEventListener('click', async () => {
+    $('run').remove(); $('state').textContent = '● running'; music();
+    const caret = document.createElement('b'); caret.id = 'caret';
+    for (const [i, { parts, action }] of D.code.entries()) {
+      const row = document.createElement('div'), cell = document.createElement('span');
+      row.dataset.n = i + 1; row.append(cell); $('code').append(row); cell.append(caret);
+      for (const [cls, text] of parts) {
+        const s = document.createElement('span'); s.className = cls; caret.before(s);
+        for (const g of chars(text)) { s.textContent += g; await wait(30); }
+      }
+      if (action) { born[action] = clock; await wait({ grow: 3300, garland: 1300, balls: 1300, bow: 600, gifts: 1300 }[action]); }
+      else await wait(140);
+    }
+    await wait(900);
+    document.body.classList.add('done'); burst(W / 2, H * .3, 24);
+    await wait(500);
+    for (const p of $('letter').querySelectorAll('p')) { await wait(650); p.classList.add('on'); }
+  });
+
+  const boot = () => { makeAtlas(); const ro = new ResizeObserver(resize); ro.observe(stage); resize(); requestAnimationFrame(t => { last = t; tick(t); }); };
+  const fonts = Promise.all([document.fonts.load('600 12px "JetBrains Mono"'), document.fonts.load(`${WEIGHT} 40px "Playpen Sans Thai"`, D.fireworks.join(''))]);
+  Promise.race([fonts, wait(2500)]).then(boot, boot);
+}
+</script>
+</body>
+</html>
