@@ -59,14 +59,6 @@ body {
 .done #win { opacity: 0; transform: scale(.96); visibility: hidden; transition: opacity .7s, transform .7s, visibility 0s .7s; }
 .done #letter { visibility: visible; opacity: 1; transform: none; }
 
-#sounds { display: flex; justify-content: center; gap: 10px; margin: 4px 0 14px; }
-#sounds button { min-height: 44px; padding: 0 18px; border: 1px solid #ffd98a80; border-radius: 99px; background: #0c0f1b; color: #ffe6b5; font: 600 15px/1.3 var(--hand); cursor: pointer; }
-#sounds button:focus-visible { outline: 3px solid #ffd866; outline-offset: 2px; }
-#music { margin-top: 18px; text-align: center; font-size: 14px; visibility: hidden; }
-#music.on { visibility: visible; }
-#frame { max-width: 356px; aspect-ratio: 16 / 9; margin: 0 auto 8px; border-radius: 12px; overflow: hidden; background: #000; }
-#frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-#music a { color: #ffd98a; }
 @media (min-width: 900px) {
   body { grid-template-columns: 1.2fr 1fr; align-items: center; align-content: center; }
   #tree { height: 100vh; height: 100svh; }
@@ -80,7 +72,6 @@ body {
   <canvas id="back"></canvas><canvas id="gl"></canvas><canvas id="front"></canvas>
 </div>
 <div id="side">
-  <div id="sounds" hidden><button id="song" type="button">ฟัง Last Christmas</button><button id="sound" type="button">ปิดเสียง</button></div>
   <div id="card">
     <div id="win">
       <div id="bar"><span>christmas.py</span><b id="state">ready</b></div>
@@ -98,10 +89,6 @@ body {
         <rect x="37" y="15" width="18" height="20" rx="7" fill="#ee4b5c"/>
       </svg>
     </div>
-  </div>
-  <div id="music">
-    <div id="frame"><div id="yt"></div></div>
-    <span id="note">แตะที่วิดีโอเพื่อฟัง Last Christmas</span> <a id="link" target="_blank" rel="noopener">เปิดใน YouTube</a>
   </div>
 </div>
 <script id="data" type="application/json">__DATA__</script>
@@ -451,8 +438,14 @@ void main() {
   });
   stage.addEventListener('pointercancel', () => { drag = null; });
 
-  // ── เสียง: กล่องดนตรี Silent Night ดังทันทีที่กด (เบราว์เซอร์อนุญาตแน่นอน) แล้วหลีกทางให้ YouTube เมื่อวิดีโอเล่น ──
-  let ac = null, out = null, boxTimer = 0, player = null, muted = false;
+  // ── เสียง: เล่นไฟล์เพลงจากท่อนที่ตั้งไว้ ถ้าไม่มีไฟล์จะเล่นกล่องดนตรี Silent Night แทน ──
+  let ac = null, out = null;
+  const song = D.songFile ? new Audio(`${D.songFile}#t=${D.songStart}`) : null;
+  if (song) {
+    const hook = () => { if (song.currentTime < D.songStart - .3) song.currentTime = D.songStart; };
+    song.preload = 'auto'; song.addEventListener('loadedmetadata', hook);
+    song.addEventListener('ended', () => { song.currentTime = D.songStart; song.play().catch(() => {}); });
+  }
   const pluck = (midi, t, vol) => [[1, 1], [3, .22]].forEach(([mult, v]) => {
     const o = ac.createOscillator(), g = ac.createGain();
     o.frequency.value = 440 * 2 ** ((midi - 69) / 12) * mult;
@@ -461,10 +454,7 @@ void main() {
     o.connect(g).connect(out); o.start(t); o.stop(t + 2.1);
   });
   function musicBox() {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}   // iPhone ที่ปิดเสียงเรียกเข้าก็ยังได้ยิน
-    ac = new Ctx(); ac.resume(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
+    if (!ac) return;
     let i = 0, next = ac.currentTime + .15;
     const fill = () => {
       if (next < ac.currentTime) next = ac.currentTime + .1;
@@ -474,42 +464,19 @@ void main() {
         next += beats * .52; i = (i + 1) % D.song.length;
       }
     };
-    fill(); boxTimer = setInterval(fill, 400);
-  }
-  const boxLevel = v => { if (ac) out.gain.setTargetAtTime(v, ac.currentTime, .3); };
-  const stopBox = () => { clearInterval(boxTimer); boxTimer = 0; boxLevel(0); };
-  function setMuted(m) {
-    muted = m; $('sound').textContent = m ? 'เปิดเสียง' : 'ปิดเสียง';
-    if (boxTimer) boxLevel(m ? 0 : 1);
-    if (player && player.mute) m ? player.mute() : player.unMute();
-  }
-  $('sound').addEventListener('click', () => setMuted(!muted));
-  $('song').addEventListener('click', () => {
-    $('music').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (player && player.playVideo) player.playVideo();
-  });
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-
-  // โหลดตัวเล่น YouTube รอไว้ตั้งแต่เปิดหน้า กดปุ่มแล้วจะได้สั่งเล่นได้ทันที
-  if (D.youtube) {
-    $('link').href = `https://www.youtube.com/watch?v=${D.youtube}`;
-    window.onYouTubeIframeAPIReady = () => {
-      player = new YT.Player('yt', {
-        videoId: D.youtube, playerVars: { playsinline: 1, rel: 0 },
-        events: {
-          onStateChange: e => { if (e.data === 1) { stopBox(); $('song').hidden = true; if (muted) player.mute(); } },
-          onError: () => { $('frame').hidden = true; $('note').textContent = 'วิดีโอนี้เล่นในหน้านี้ไม่ได้'; },
-        },
-      });
-    };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+    fill(); setInterval(fill, 400);
   }
   function music() {
-    musicBox(); $('sounds').hidden = false;
-    if (!D.youtube) { $('song').hidden = true; return; }
-    $('music').classList.add('on');
-    if (player && player.playVideo) player.playVideo();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}   // iPhone ที่ปิดเสียงเรียกเข้าก็ยังได้ยิน
+    // ต้องเปิดระบบเสียงตอนที่นิ้วกดเท่านั้น จึงเตรียมไว้ก่อนแม้อาจไม่ได้ใช้
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) { ac = new Ctx(); ac.resume(); out = ac.createGain(); out.connect(ac.destination); }
+    if (song) song.play().catch(musicBox); else musicBox();
   }
+  document.addEventListener('visibilitychange', () => {
+    if (ac) document.hidden ? ac.suspend() : ac.resume();
+    if (song && !song.error && ac) document.hidden ? song.pause() : song.play().catch(() => {});
+  });
 
   for (const text of D.message) {
     const p = document.createElement('p');

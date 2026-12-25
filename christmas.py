@@ -38,8 +38,9 @@ CODE = [
     ("", ""),
     ('print(love_letter(to="ที่รัก"))', ""),
 ]
-# เพลงจาก YouTube: รหัสหลัง watch?v= (ค่านี้คือ Wham! - Last Christmas) ใส่ "" ถ้าเอาแค่เสียงกล่องดนตรี
-YOUTUBE_ID = "E8gmARGvPlI"
+# ไฟล์เพลง: วางไว้ข้างๆ index.html ถ้าไม่มีไฟล์นี้ การ์ดจะเล่นกล่องดนตรี Silent Night แทน
+SONG_FILE = "song.mp3"
+SONG_START = 18          # เริ่มเล่นที่วินาทีที่เท่าไร (ท่อนฮุค) ถ้าตัดไฟล์มาแล้วให้ใส่ 0
 
 # ───────────── ปรับต้นไม้ตรงนี้ ─────────────
 NEEDLES = 11000          # จำนวนใบสน
@@ -276,7 +277,7 @@ def build():
         "fireworks": FIREWORKS,
         "message": MESSAGE,
         "code": [{"parts": highlight(line), "action": action} for line, action in CODE],
-        "youtube": YOUTUBE_ID, "song": silent_night(),
+        "songFile": SONG_FILE, "songStart": SONG_START, "song": silent_night(),
         "glyphs": GLYPHS, "fields": FIELDS, "scale": SCALE,
         "points": pack(), "halos": sum(p[9] == HALO for p in points),
     }
