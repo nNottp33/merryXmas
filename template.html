@@ -59,12 +59,9 @@ body {
 .done #win { opacity: 0; transform: scale(.96); visibility: hidden; transition: opacity .7s, transform .7s, visibility 0s .7s; }
 .done #letter { visibility: visible; opacity: 1; transform: none; }
 
-/* กรอบเพลง: YouTube กำหนดให้ตัวเล่นกว้างและสูงอย่างน้อย 200px และห้ามมีอะไรบัง */
-#music { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 12px; border-radius: 6px; background: #8f1d2c; color: #fff1dc; }
-#frame { flex: none; width: 200px; height: 200px; background: #000; border-radius: 4px; overflow: hidden; }
-#frame iframe { display: block; width: 200px; height: 200px; border: 0; }
-#note { display: grid; gap: 8px; line-height: 1.5; font-size: 15px; }
-#note b { font-size: 19px; line-height: 1.3; } #note a { color: #ffd98a; font-size: 14px; }
+/* ตัวเล่นเพลงซ่อนไว้ ไม่เห็นและแตะไม่ได้ แต่ยังมีเสียง */
+#music { position: fixed; right: 0; bottom: 0; width: 200px; height: 200px; overflow: hidden; opacity: .001; pointer-events: none; z-index: -1; }
+#music iframe { width: 200px; height: 200px; border: 0; }
 @media (min-width: 900px) {
   body { grid-template-columns: 1.2fr 1fr; align-items: center; align-content: center; }
   #tree { height: 100vh; height: 100svh; }
@@ -96,10 +93,7 @@ body {
       </svg>
     </div>
   </div>
-  <div id="music" hidden>
-    <div id="frame"><div id="yt"></div></div>
-    <div id="note"><b>Last Christmas</b><span id="hint">แตะที่คลิปเพื่อฟังเพลงของเรา</span><a id="link" target="_blank" rel="noopener">เปิดใน YouTube</a></div>
-  </div>
+  <div id="music" aria-hidden="true"><div id="yt"></div></div>
 </div>
 <script id="data" type="application/json">__DATA__</script>
 <script id="vs" type="x-shader/x-vertex">
@@ -481,16 +475,14 @@ void main() {
   const stopBox = () => { playing = true; clearInterval(boxTimer); if (ac) out.gain.setTargetAtTime(0, ac.currentTime, .3); };
   // โหลดตัวเล่น YouTube รอไว้ตั้งแต่เปิดหน้า กดเปิดการ์ดแล้วจะได้ลองสั่งเล่นทันที
   if (D.youtube) {
-    $('link').href = `https://www.youtube.com/shorts/${D.youtube}`;
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player('yt', {
         width: 200, height: 200, videoId: D.youtube, playerVars: { playsinline: 1, rel: 0, start: D.youtubeStart },
         events: {
           onStateChange: e => {
-            if (e.data === 1) { stopBox(); $('hint').textContent = 'กำลังเล่นเพลงของเรา'; }
+            if (e.data === 1) { stopBox(); }
             if (e.data === 0) { player.seekTo(D.youtubeStart, true); player.playVideo(); }   // จบแล้วเริ่มใหม่
           },
-          onError: () => { $('frame').hidden = true; $('hint').textContent = 'กดฟังเพลงของเราได้ที่นี่'; },
         },
       });
     };
@@ -502,9 +494,8 @@ void main() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) { ac = new Ctx(); ac.resume(); out = ac.createGain(); out.connect(ac.destination); }
     if (D.youtube) {
-      $('music').hidden = false;
       if (player && player.playVideo) player.playVideo();
-      // ถ้าเครื่องไม่ยอมให้คลิปเล่นเอง ใช้กล่องดนตรีไปก่อนจนกว่าจะแตะที่คลิป
+      // ถ้าคลิปไม่เล่นภายใน 2.5 วินาที ใช้กล่องดนตรีแทน
       setTimeout(() => { if (!playing) musicBox(); }, 2500);
     } else if (song) song.play().catch(musicBox); else musicBox();
   }
