@@ -38,7 +38,7 @@ CODE = [
     ("", ""),
     ('print(love_letter(to="ที่รัก"))', ""),
 ]
-# เพลงจาก YouTube: รหัสหลัง watch?v= (ค่านี้คือ Wham! - Last Christmas) ใส่ "" ถ้าไม่เอาเพลง
+# เพลงจาก YouTube: รหัสหลัง watch?v= (ค่านี้คือ Wham! - Last Christmas) ใส่ "" ถ้าเอาแค่เสียงกล่องดนตรี
 YOUTUBE_ID = "E8gmARGvPlI"
 
 # ───────────── ปรับต้นไม้ตรงนี้ ─────────────
@@ -260,12 +260,23 @@ def highlight(line):
     return [(rules[m.lastindex - 1][0], m.group()) for m in re.finditer(pattern, line)]
 
 
+def silent_night():
+    """ทำนอง Silent Night: (โน้ต MIDI, จำนวนจังหวะ)"""
+    a = [(67, 1.5), (69, 0.5), (67, 1), (64, 3)]
+    b = [(69, 2), (69, 1), (72, 1.5), (71, 0.5), (69, 1)]
+    return (a + a
+            + [(74, 2), (74, 1), (71, 3), (72, 2), (72, 1), (67, 3)]
+            + b + a + b + a
+            + [(74, 2), (74, 1), (77, 1.5), (74, 0.5), (71, 1), (72, 3), (76, 3)]
+            + [(72, 1), (67, 1), (64, 1), (67, 1.5), (65, 0.5), (62, 1), (60, 6)])
+
+
 def build():
     data = {
         "fireworks": FIREWORKS,
         "message": MESSAGE,
         "code": [{"parts": highlight(line), "action": action} for line, action in CODE],
-        "youtube": YOUTUBE_ID,
+        "youtube": YOUTUBE_ID, "song": silent_night(),
         "glyphs": GLYPHS, "fields": FIELDS, "scale": SCALE,
         "points": pack(), "halos": sum(p[9] == HALO for p in points),
     }
